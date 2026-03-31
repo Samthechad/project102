@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Project 101 — Internal Doc</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --border: #222222;
+    --border-light: #2a2a2a;
+    --text: #e8e8e8;
+    --muted: #555555;
+    --accent: #7F77DD;
+    --accent-dim: rgba(127,119,221,0.12);
+    --green: #1D9E75;
+    --green-dim: rgba(29,158,117,0.12);
+    --red: #E24B4A;
+    --amber: #BA7517;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* Layout */
+  .shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    border-right: 0.5px solid var(--border);
+    padding: 2rem 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--bg);
+  }
+  .sidebar-logo {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    padding: 0 1.5rem 1.5rem;
+    border-bottom: 0.5px solid var(--border);
+    margin-bottom: 1rem;
+  }
+  .sidebar-logo span { color: var(--muted); display: block; margin-top: 2px; font-size: 10px; }
+  .nav-section { padding: 1rem 1.5rem 0.25rem; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-family: var(--mono); }
+  .nav-link {
+    display: block;
+    padding: 5px 1.5rem;
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.15s;
+    font-family: var(--mono);
+  }
+  .nav-link:hover { color: var(--text); }
+  .nav-link.active { color: var(--accent); }
+
+  /* Main */
+  .main { padding: 3rem 3.5rem; max-width: 860px; }
+
+  /* Section */
+  .section { margin-bottom: 4rem; opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+  .section.visible { opacity: 1; transform: translateY(0); }
+
+  .section-tag {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+  .section-title {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.01em;
+  }
+  .section-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 1.75rem;
+    line-height: 1.6;
+  }
+  .divider { height: 0.5px; background: var(--border); margin-bottom: 1.75rem; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 6px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 10px;
+  }
+  .card-title { font-family: var(--mono); font-size: 11px; color: var(--text); font-weight: 500; margin-bottom: 4px; letter-spacing: 0.02em; }
+  .card-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* Grid */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+  /* Tier cards */
+  .tier {
+    border: 0.5px solid var(--border);
+    border-radius: 6px;
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .tier.pro { border-color: var(--accent); }
+  .tier-badge {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 0.75rem;
+  }
+  .tier-badge.basic { background: var(--border); color: var(--muted); }
+  .tier-badge.pro { background: var(--accent-dim); color: var(--accent); }
+  .tier-badge.max { background: rgba(186,117,23,0.15); color: var(--amber); }
+  .tier-price { font-family: var(--mono); font-size: 22px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .tier-price span { font-size: 11px; color: var(--muted); }
+  .tier-margin { font-size: 11px; color: var(--green); margin-bottom: 1rem; font-family: var(--mono); }
+  .tier-list { list-style: none; }
+  .tier-list li { font-size: 11px; color: var(--muted); padding: 3px 0; display: flex; gap: 8px; align-items: flex-start; }
+  .tier-list li::before { content: '—'; color: var(--border-light); flex-shrink: 0; margin-top: 1px; }
+
+  /* Checklist */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 0.5px solid var(--border);
+    cursor: pointer;
+    transition: background 0.1s;
+    border-radius: 3px;
+    padding-left: 4px;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li:hover { background: var(--surface); }
+  .check-box {
+    width: 14px;
+    height: 14px;
+    border: 0.5px solid var(--muted);
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .checklist li.done .check-box {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .checklist li.done .check-box::after { content: '✓'; color: #fff; font-size: 9px; }
+  .checklist li.done .check-label { color: var(--muted); text-decoration: line-through; }
+  .check-label { font-size: 12px; color: var(--text); line-height: 1.5; }
+  .check-meta { font-size: 10px; color: var(--muted); margin-top: 1px; font-family: var(--mono); }
+  .check-tag {
+    font-size: 9px;
+    font-family: var(--mono);
+    padding: 1px 6px;
+    border-radius: 20px;
+    margin-left: auto;
+    flex-shrink: 0;
+    margin-top: 3px;
+    letter-spacing: 0.05em;
+  }
+  .tag-must { background: rgba(226,75,74,0.12); color: var(--red); }
+  .tag-learn { background: var(--accent-dim); color: var(--accent); }
+  .tag-infra { background: rgba(186,117,23,0.12); color: var(--amber); }
+  .tag-build { background: var(--green-dim); color: var(--green); }
+
+  /* Stack row */
+  .stack-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+  .stack-pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 4px 10px;
+    border: 0.5px solid var(--border-light);
+    border-radius: 20px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .stack-pill.highlight { border-color: var(--accent); color: var(--accent); }
+
+  /* Progress bar */
+  .progress-wrap { margin-bottom: 1.5rem; }
+  .progress-label { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .progress-label span { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .progress-bar { height: 2px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 2px; background: var(--accent); width: 0%; transition: width 1s ease; }
+
+  /* Agent table */
+  .agent-row {
+    display: grid;
+    grid-template-columns: 140px 1fr 80px 80px 80px;
+    gap: 0;
+    border-bottom: 0.5px solid var(--border);
+    align-items: center;
+  }
+  .agent-row.header { border-bottom: 0.5px solid var(--border-light); }
+  .agent-cell { padding: 8px 12px; font-size: 11px; }
+  .agent-row.header .agent-cell { font-family: var(--mono); font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .dot-yes { width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: inline-block; }
+  .dot-no { width: 6px; height: 6px; border-radius: 50%; background: var(--border-light); display: inline-block; }
+  .agent-name { font-family: var(--mono); font-size: 11px; color: var(--text); }
+
+  /* Stat inline */
+  .stat-row { display: flex; gap: 2rem; margin-bottom: 1.5rem; }
+  .stat { }
+  .stat-num { font-family: var(--mono); font-size: 28px; font-weight: 500; color: var(--text); line-height: 1; }
+  .stat-label { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  /* Timeline */
+  .timeline { position: relative; padding-left: 1.5rem; }
+  .timeline::before { content: ''; position: absolute; left: 4px; top: 6px; bottom: 6px; width: 0.5px; background: var(--border); }
+  .tl-item { position: relative; margin-bottom: 1.5rem; }
+  .tl-item::before { content: ''; position: absolute; left: -1.5rem; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--border-light); border: 0.5px solid var(--border); }
+  .tl-item.active::before { background: var(--accent); border-color: var(--accent); }
+  .tl-week { font-family: var(--mono); font-size: 9px; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 2px; }
+  .tl-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .tl-desc { font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 2px; }
+
+  /* Sticky header */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0.75rem 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+  }
+  .top-bar-left { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.08em; }
+  .top-bar-right { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  #progress-count { color: var(--accent); }
+
+  @media (max-width: 768px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .main { padding: 1.5rem; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .agent-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div style="display:flex; flex-direction:column; min-height:100vh;">
+
+<div class="top-bar">
+  <div class="top-bar-left">PROJECT 101 &nbsp;/&nbsp; INTERNAL DOC &nbsp;/&nbsp; CONFIDENTIAL</div>
+  <div class="top-bar-right"><span id="progress-count">0</span> / <span id="total-count">0</span> tasks complete</div>
+</div>
+
+<div class="shell">
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      PROJECT 101
+      <span>GEO SaaS — Pre-launch</span>
+    </div>
+    <div class="nav-section">Overview</div>
+    <a href="#idea" class="nav-link">The Idea</a>
+    <a href="#market" class="nav-link">Market</a>
+    <a href="#model" class="nav-link">Business Model</a>
+    <div class="nav-section">Product</div>
+    <a href="#tiers" class="nav-link">Tiers</a>
+    <a href="#agents" class="nav-link">AI Agents</a>
+    <a href="#stack" class="nav-link">Tech Stack</a>
+    <div class="nav-section">Execution</div>
+    <a href="#build" class="nav-link">Build Checklist</a>
+    <a href="#learn" class="nav-link">Learn Checklist</a>
+    <a href="#infra" class="nav-link">Infra Checklist</a>
+    <a href="#roadmap" class="nav-link">Roadmap</a>
+  </nav>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- The Idea -->
+    <section class="section" id="idea">
+      <div class="section-tag">001 — The Idea</div>
+      <div class="section-title">Generative Engine Optimisation for D2C Brands</div>
+      <div class="section-sub">Brands feed in their product data. AI agents run. The brand appears when real buyers ask ChatGPT, Perplexity, Gemini, or Claude what to buy. No monitoring. No reports. Just results.</div>
+      <div class="divider"></div>
+      <div class="stat-row">
+        <div class="stat"><div class="stat-num">$17B</div><div class="stat-label">GEO market by 2034</div></div>
+        <div class="stat"><div class="stat-num">91%</div><div class="stat-label">Brands invisible to AI shoppers</div></div>
+        <div class="stat"><div class="stat-num">4.4x</div><div class="stat-label">Higher conversion from AI referrals</div></div>
+        <div class="stat"><div class="stat-num">45%</div><div class="stat-label">CAGR — fastest growing segment</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">THE CORE LOOP</div>
+        <div class="card-desc" style="font-family: var(--mono); font-size:11px; color: var(--muted); line-height:2;">
+          Brand onboards → fills product info → selects tier<br>
+          → n8n triggers agent workflow → agents run (content + entity + presence)<br>
+          → results written to PostgreSQL → dashboard updates presence score<br>
+          → brand appears in AI answers → competitor gap shrinks → brand upgrades tier
+        </div>
+      </div>
+    </section>
+
+    <!-- Market -->
+    <section class="section" id="market">
+      <div class="section-tag">002 — Market</div>
+      <div class="section-title">Why Now. Why This.</div>
+      <div class="section-sub">AI search is eating traditional SEO. The window to own this category in India and globally is 12–18 months.</div>
+      <div class="divider"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">INDIA</div>
+          <div class="card-desc">$130B AI market by 2032 (39% CAGR). D2C AI adoption tripled in 2025. Zero local GEO tools exist. First mover takes the category.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">GLOBAL</div>
+          <div class="card-desc">$180B in ecommerce revenue flowing through AI channels in 2026. Agentic commerce hits $50B+ by 2030. US/EU market has tools — none execute agents.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">COMPETITORS</div>
+          <div class="card-desc">Peec.ai ($21M raised), Profound, AthenaHQ, Otterly. All sell monitoring dashboards. None run agents that actively push brands into LLM answers.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">THE GAP</div>
+          <div class="card-desc">Every tool shows where you're NOT appearing. Nobody fixes it automatically. That's the product. Outcome-first, not insight-first.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Business Model -->
+    <section class="section" id="model">
+      <div class="section-tag">003 — Business Model</div>
+      <div class="section-title">How Money Works</div>
+      <div class="section-sub">SaaS subscriptions. Customer pays monthly. Agents run on their tier. You control API spend per tier. Margin is the product.</div>
+      <div class="divider"></div>
+      <div class="card">
+        <div class="card-title">UNIT ECONOMICS PER CUSTOMER</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:1rem; margin-top:0.75rem;">
+          <div>
+            <div style="font-family:var(--mono); font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:4px;">Basic</div>
+            <div style="font-family:var(--mono); font-size:13px; color:var(--text);">₹8,000 / mo</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;">API cost ~$8 (~₹670)</div>
+            <div style="font-size:11px; color:var(--green); margin-top:2px;">Margin ₹7,330</div>
+          </div>
+          <div>
+            <div style="font-family:var(--mono); font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:4px;">Pro</div>
+            <div style="font-family:var(--mono); font-size:13px; color:var(--text);">₹25,000 / mo</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;">API cost ~$20 (~₹1,670)</div>
+            <div style="font-size:11px; color:var(--green); margin-top:2px;">Margin ₹23,330</div>
+          </div>
+          <div>
+            <div style="font-family:var(--mono); font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:4px;">Max</div>
+            <div style="font-family:var(--mono); font-size:13px; color:var(--text);">₹75,000 / mo</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;">API cost ~$60 (~₹5,000)</div>
+            <div style="font-size:11px; color:var(--green); margin-top:2px;">Margin ₹70,000</div>
+          </div>
+        </div>
+      </div>
+      <div class="progress-wrap" style="margin-top:1.25rem;">
+        <div class="progress-label"><span>Target — ₹10L ARR</span><span id="arr-label">₹0</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="arr-bar" style="width:0%"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">PATH TO ₹10L ARR</div>
+        <div class="card-desc" style="font-family:var(--mono); font-size:11px; line-height:2.2; color:var(--muted);">
+          5 Basic customers &nbsp;&nbsp;&nbsp;→ ₹40,000/mo<br>
+          3 Pro customers &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ ₹75,000/mo<br>
+          1 Max customer &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ ₹75,000/mo<br>
+          <span style="color:var(--text);">Total &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ ₹1,90,000/mo = ₹22.8L ARR</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tiers -->
+    <section class="section" id="tiers">
+      <div class="section-tag">004 — Tiers</div>
+      <div class="section-title">Basic / Pro / Max</div>
+      <div class="section-sub">Each tier unlocks more agents and more API calls. Hard limits enforced in FastAPI — never overspend.</div>
+      <div class="divider"></div>
+      <div class="grid-3">
+        <div class="tier">
+          <div class="tier-badge basic">Basic</div>
+          <div class="tier-price">₹8k <span>/month</span></div>
+          <div class="tier-margin">~91% margin</div>
+          <ul class="tier-list">
+            <li>Entity agent</li>
+            <li>Content agent</li>
+            <li>2 AI engines tracked</li>
+            <li>10 prompts monitored</li>
+            <li>3 competitors</li>
+            <li>Weekly audit run</li>
+            <li>5 Claude API calls/run</li>
+            <li>10 Perplexity calls/run</li>
+          </ul>
+        </div>
+        <div class="tier pro">
+          <div class="tier-badge pro">Pro</div>
+          <div class="tier-price">₹25k <span>/month</span></div>
+          <div class="tier-margin">~93% margin</div>
+          <ul class="tier-list">
+            <li>All 5 agents</li>
+            <li>4 AI engines tracked</li>
+            <li>40 prompts monitored</li>
+            <li>10 competitors</li>
+            <li>3x weekly audit runs</li>
+            <li>15 Claude calls/run</li>
+            <li>25 Perplexity calls/run</li>
+            <li>5 OpenAI calls/run</li>
+          </ul>
+        </div>
+        <div class="tier">
+          <div class="tier-badge max">Max</div>
+          <div class="tier-price">₹75k <span>/month</span></div>
+          <div class="tier-margin">~93% margin</div>
+          <ul class="tier-list">
+            <li>All agents + priority</li>
+            <li>All AI engines</li>
+            <li>Unlimited prompts</li>
+            <li>Unlimited competitors</li>
+            <li>Daily audit runs</li>
+            <li>40 Claude calls/run</li>
+            <li>60 Perplexity calls/run</li>
+            <li>10 OpenAI calls/run</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Agents -->
+    <section class="section" id="agents">
+      <div class="section-tag">005 — AI Agents</div>
+      <div class="section-title">The 5 Agents</div>
+      <div class="section-sub">Triggered via n8n webhooks from FastAPI. Each agent is a workflow in n8n. Tier controls which agents fire and how many API calls they make.</div>
+      <div class="divider"></div>
+      <div class="agent-row header">
+        <div class="agent-cell">Agent</div>
+        <div class="agent-cell">Job</div>
+        <div class="agent-cell" style="text-align:center;">Basic</div>
+        <div class="agent-cell" style="text-align:center;">Pro</div>
+        <div class="agent-cell" style="text-align:center;">Max</div>
+      </div>
+      <div class="agent-row">
+        <div class="agent-cell"><span class="agent-name">Entity</span></div>
+        <div class="agent-cell" style="color:var(--muted);">Builds brand knowledge graph — who they are, what they sell, why credible</div>
+        <div class="agent-cell" style="text-align:center;"><span class="dot-yes"></span></div>
+        <div class="agent-cell" style="text-align:center;"><span class="dot-yes"></span></div>
+        <div class="agent-cell" style="text-align:center;"><span class="dot-yes"></span></div>
+      </div>
+      <div class="agent-row">
+        <div class="agent-cell"><span class="agent-name">Content</span></div>
+        <div class="agent-cell" style="color:var(--muted);">Generates LLM-citeable FAQs, product narratives, structured descriptions</div>
+        <div class="agent-cell" style="text-align:center;"><span class="dot-yes"></span></div>
+        <div class="agent-cell" style="text-align:center;"><span class="dot-yes"></span></div>
+        <div class="agent-cell" style="text-align:center;"><span class="dot-yes"></span></div>
+      </div>
+      <div class="agent-row">
+        <div class="agent-cell"><span class="agent-name">Schema</span></div>
+        <div class="agent-cell" style="color:var(--muted);">Creates JSON-LD structured data for products, brand, reviews</div>
+        <div class="agent-cell" style="text-align:center;"><span class="dot-no"></span></div>
+        <div class="agent-cell" style="text-align:center;"><span class="dot-yes"></span></div>
+        <div class="agent-cell" style="text-align:center;"><span class="dot-yes"></span></div>
+      </div>
+      <div class="agent-row">
+        <div class="agent-cell"><span class="agent-name">Distribution</span></div>
+        <div class="agent-cell" style="color:var(--muted);">Pushes content to GMB, blog, review sites, Reddit — surfaces brand</div>
+        <div class="agent-cell" style="text-align:center;"><span class="dot-no"></span></div>
+        <div class="agent-cell" style="text-align:center;"><span class="dot-yes"></span></div>
+        <div class="agent-cell" style="text-align:center;"><span class="dot-yes"></span></div>
+      </div>
+      <div class="agent-row">
+        <div class="agent-cell"><span class="agent-name">Presence</span></div>
+        <div class="agent-cell" style="color:var(--muted);">Queries all AI engines with buyer-intent prompts — logs brand appearance</div>
+        <div class="agent-cell" style="text-align:center;"><span class="dot-yes"></span></div>
+        <div class="agent-cell" style="text-align:center;"><span class="dot-yes"></span></div>
+        <div class="agent-cell" style="text-align:center;"><span class="dot-yes"></span></div>
+      </div>
+    </section>
+
+    <!-- Tech Stack -->
+    <section class="section" id="stack">
+      <div class="section-tag">006 — Tech Stack</div>
+      <div class="section-title">What You're Building With</div>
+      <div class="section-sub">Full stack mapped. No new tools — everything in your existing setup.</div>
+      <div class="divider"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">FRONTEND</div>
+          <div class="stack-row" style="margin-top:0.75rem;">
+            <span class="stack-pill highlight">Next.js 14</span>
+            <span class="stack-pill highlight">Tailwind CSS</span>
+            <span class="stack-pill highlight">shadcn/ui</span>
+            <span class="stack-pill">GSAP</span>
+            <span class="stack-pill">Framer Motion</span>
+            <span class="stack-pill">Chart.js</span>
+          </div>
+          <div class="card-desc">Next.js for UI + routing. GSAP for page animations. Framer Motion for micro-interactions. Chart.js for dashboard charts.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">BACKEND</div>
+          <div class="stack-row" style="margin-top:0.75rem;">
+            <span class="stack-pill highlight">FastAPI (Python)</span>
+            <span class="stack-pill highlight">Node.js</span>
+            <span class="stack-pill highlight">Playwright</span>
+            <span class="stack-pill">n8n</span>
+          </div>
+          <div class="card-desc">FastAPI orchestrates agents + handles DB writes. Node.js + Playwright for fast parallel crawling where APIs don't exist. n8n runs agent workflows.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">INFRASTRUCTURE</div>
+          <div class="stack-row" style="margin-top:0.75rem;">
+            <span class="stack-pill highlight">Railway ($5/mo)</span>
+            <span class="stack-pill highlight">PostgreSQL</span>
+            <span class="stack-pill highlight">Upstash Redis</span>
+            <span class="stack-pill highlight">Vercel</span>
+          </div>
+          <div class="card-desc">Railway hosts FastAPI + n8n + PostgreSQL. Redis caches hot score data. Vercel deploys Next.js frontend. Total infra cost ~$15/month.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">APIs</div>
+          <div class="stack-row" style="margin-top:0.75rem;">
+            <span class="stack-pill">Claude API</span>
+            <span class="stack-pill">OpenAI API</span>
+            <span class="stack-pill">Perplexity API</span>
+            <span class="stack-pill">Gemini API</span>
+            <span class="stack-pill">Twilio</span>
+            <span class="stack-pill">Resend</span>
+          </div>
+          <div class="card-desc">All APIs on auto-recharge with hard spend limits per tier enforced in FastAPI. Dedicated international card for billing.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Build Checklist -->
+    <section class="section" id="build">
+      <div class="section-tag">007 — Build Checklist</div>
+      <div class="section-title">What You Must Build</div>
+      <div class="section-sub">Click to mark complete. Ordered by priority — do not skip ahead.</div>
+      <div class="divider"></div>
+      <ul class="checklist" id="build-list">
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Set up Railway project — PostgreSQL + FastAPI service</div><div class="check-meta">infra first, always</div></div>
+          <span class="check-tag tag-must">must</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Set up n8n on Railway (self-hosted)</div><div class="check-meta">same Railway project, saves cost</div></div>
+          <span class="check-tag tag-must">must</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Build onboarding form — brand info + product details + competitors</div><div class="check-meta">Next.js + writes to PostgreSQL via FastAPI</div></div>
+          <span class="check-tag tag-must">must</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">FastAPI endpoint — POST /run-agents — triggers n8n webhook by tier</div><div class="check-meta">core orchestration logic</div></div>
+          <span class="check-tag tag-must">must</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">n8n Entity Agent workflow — takes brand data, builds knowledge graph via Claude API</div><div class="check-meta">first agent to build</div></div>
+          <span class="check-tag tag-build">build</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">n8n Content Agent workflow — generates LLM-citeable FAQs + product narratives</div><div class="check-meta">Claude API — 5 calls max on Basic</div></div>
+          <span class="check-tag tag-build">build</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">n8n Presence Agent — queries ChatGPT + Perplexity + Gemini + Claude with buyer prompts</div><div class="check-meta">logs brand appearance per query</div></div>
+          <span class="check-tag tag-build">build</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">FastAPI endpoint — POST /results — receives agent output, writes to DB</div><div class="check-meta">n8n posts back here after run</div></div>
+          <span class="check-tag tag-must">must</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Presence score algorithm — calculate 0–100 from agent results</div><div class="check-meta">weighted: engine coverage + prompt hit rate + citations</div></div>
+          <span class="check-tag tag-build">build</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Dashboard — presence score + engine breakdown + score delta + competitor gap</div><div class="check-meta">Chart.js — line, bar, doughnut, radar</div></div>
+          <span class="check-tag tag-build">build</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">API spend limiter in FastAPI — hard cap per tier per brand per month</div><div class="check-meta">run before every agent trigger — never skip</div></div>
+          <span class="check-tag tag-must">must</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Auth — NextAuth.js with email magic link (Resend)</div><div class="check-meta">no passwords, cleaner UX</div></div>
+          <span class="check-tag tag-build">build</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Stripe integration — monthly subscription with tier gating</div><div class="check-meta">basic / pro / max plans</div></div>
+          <span class="check-tag tag-build">build</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">n8n Schema Agent — JSON-LD structured data generator (Pro+)</div><div class="check-meta">v1.5 — after core loop works</div></div>
+          <span class="check-tag tag-build">build</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Action Center — ranked fix queue + one-click agent execution</div><div class="check-meta">biggest differentiator — prioritise this</div></div>
+          <span class="check-tag tag-must">must</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Learn Checklist -->
+    <section class="section" id="learn">
+      <div class="section-tag">008 — Learn Checklist</div>
+      <div class="section-title">What You Must Learn</div>
+      <div class="section-sub">While building. Not before. Learn it when you hit it.</div>
+      <div class="divider"></div>
+      <ul class="checklist" id="learn-list">
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">n8n — webhook nodes, HTTP request nodes, switch nodes, error handling</div><div class="check-meta">docs.n8n.io — 2 days to be productive</div></div>
+          <span class="check-tag tag-learn">learn</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">FastAPI — async routes, Pydantic models, dependency injection, background tasks</div><div class="check-meta">fastapi.tiangolo.com — you need async for agent calls</div></div>
+          <span class="check-tag tag-learn">learn</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Playwright — headless Chrome, parallel contexts, page.evaluate, request interception</div><div class="check-meta">playwright.dev — 1 day to be dangerous</div></div>
+          <span class="check-tag tag-learn">learn</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">PostgreSQL — schema design, indexing, connection pooling with asyncpg</div><div class="check-meta">design schema before writing any code</div></div>
+          <span class="check-tag tag-learn">learn</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Claude API — system prompts, tool use, prompt caching to reduce costs</div><div class="check-meta">prompt caching = 90% cost reduction on repeat calls</div></div>
+          <span class="check-tag tag-learn">learn</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Prompt engineering for GEO — how to write content LLMs actually cite</div><div class="check-meta">this is the core IP — study how Perplexity sources content</div></div>
+          <span class="check-tag tag-learn">learn</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Redis + Upstash — caching patterns, TTL, pub/sub for live dashboard updates</div><div class="check-meta">upstash.com docs — 4 hours</div></div>
+          <span class="check-tag tag-learn">learn</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">GSAP + Framer Motion — timeline animations, scroll triggers, layout animations</div><div class="check-meta">gsap.com + framer.com/motion — for the dashboard feel</div></div>
+          <span class="check-tag tag-learn">learn</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Stripe — subscriptions, webhooks, metered billing, customer portal</div><div class="check-meta">stripe.com/docs — critical before any paying customer</div></div>
+          <span class="check-tag tag-learn">learn</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">GEO as a discipline — read every Peec.ai, AthenaHQ, Profound blog post</div><div class="check-meta">understand what the market thinks GEO is before you redefine it</div></div>
+          <span class="check-tag tag-learn">learn</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Infra Checklist -->
+    <section class="section" id="infra">
+      <div class="section-tag">009 — Infra Checklist</div>
+      <div class="section-title">Set Up and Never Touch Again</div>
+      <div class="section-sub">One-time setup. Do this in week 1 before a single line of product code.</div>
+      <div class="divider"></div>
+      <ul class="checklist" id="infra-list">
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Create Railway project — add PostgreSQL plugin ($5/mo)</div><div class="check-meta">railway.app</div></div>
+          <span class="check-tag tag-infra">infra</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Deploy n8n on Railway as a second service in same project</div><div class="check-meta">docker image: n8nio/n8n — set N8N_BASIC_AUTH vars</div></div>
+          <span class="check-tag tag-infra">infra</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Deploy FastAPI on Railway as third service — connect to PostgreSQL via env var</div><div class="check-meta">DATABASE_URL auto-injected by Railway</div></div>
+          <span class="check-tag tag-infra">infra</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Set up Upstash Redis — free tier is enough for MVP</div><div class="check-meta">upstash.com — serverless Redis, pay per request</div></div>
+          <span class="check-tag tag-infra">infra</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Connect Vercel to GitHub repo — auto-deploy on push to main</div><div class="check-meta">vercel.com — add NEXT_PUBLIC_API_URL env var pointing to Railway</div></div>
+          <span class="check-tag tag-infra">infra</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Get Niyo or Scapia card — set up auto-recharge on Anthropic, OpenAI, Perplexity, Google</div><div class="check-meta">dedicated card for API billing only</div></div>
+          <span class="check-tag tag-infra">infra</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Set monthly spend alerts on all API platforms</div><div class="check-meta">Anthropic console + OpenAI dashboard + Google Cloud billing</div></div>
+          <span class="check-tag tag-infra">infra</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Configure Resend for transactional email + magic links</div><div class="check-meta">resend.com — free tier: 3,000 emails/month</div></div>
+          <span class="check-tag tag-infra">infra</span>
+        </li>
+        <li onclick="toggle(this)">
+          <div class="check-box"></div>
+          <div><div class="check-label">Set up GitHub repo — monorepo with /frontend /backend /agents folders</div><div class="check-meta">one repo, three services</div></div>
+          <span class="check-tag tag-infra">infra</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Roadmap -->
+    <section class="section" id="roadmap">
+      <div class="section-tag">010 — Roadmap</div>
+      <div class="section-title">Sprint Plan</div>
+      <div class="section-sub">Aggressive but realistic. Each week has one deliverable.</div>
+      <div class="divider"></div>
+      <div class="timeline">
+        <div class="tl-item active">
+          <div class="tl-week">Week 1</div>
+          <div class="tl-title">Infra + skeleton</div>
+          <div class="tl-desc">Railway up. n8n deployed. FastAPI running. Vercel connected. Postgres schema designed. Zero product code until infra is solid.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-week">Week 2</div>
+          <div class="tl-title">Onboarding + agent trigger</div>
+          <div class="tl-desc">Onboarding form live. FastAPI receives brand data. Triggers n8n webhook. Entity agent + Content agent run on Basic tier.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-week">Week 3</div>
+          <div class="tl-title">Presence agent + score</div>
+          <div class="tl-desc">Presence agent queries all 4 engines. Results written to DB. Score algorithm calculates 0–100. Dashboard shows live score.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-week">Week 4</div>
+          <div class="tl-title">Full dashboard + competitors</div>
+          <div class="tl-desc">All 4 charts live. Competitor comparison working. Score delta showing. Action Center MVP with ranked fix queue.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-week">Week 5</div>
+          <div class="tl-title">Auth + Stripe + tiers</div>
+          <div class="tl-desc">Magic link auth. Stripe subscriptions. Tier gating on agents. API spend limiter active. First paying customer ready to onboard.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-week">Week 6</div>
+          <div class="tl-title">First customer</div>
+          <div class="tl-desc">Onboard 1 real D2C brand. Run full cycle. Measure presence score lift after 7 days. That data is the entire GTM.</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+</div>
+
+<script>
+  function toggle(el) {
+    el.classList.toggle('done');
+    updateCount();
+  }
+
+  function updateCount() {
+    const all = document.querySelectorAll('.checklist li');
+    const done = document.querySelectorAll('.checklist li.done');
+    document.getElementById('progress-count').textContent = done.length;
+    document.getElementById('total-count').textContent = all.length;
+
+    const pct = Math.round((done.length / all.length) * 100);
+    const arrVal = Math.round((done.length / all.length) * 2280000);
+    document.getElementById('arr-bar').style.width = pct + '%';
+    document.getElementById('arr-label').textContent = '₹' + arrVal.toLocaleString('en-IN');
+  }
+
+  // Intersection observer for fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.section').forEach(s => observer.observe(s));
+
+  // Active nav
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) current = s.id; });
+    navLinks.forEach(l => {
+      l.classList.remove('active');
+      if (l.getAttribute('href') === '#' + current) l.classList.add('active');
+    });
+  });
+
+  // Init count
+  updateCount();
+
+  // Animate progress bar on load
+  setTimeout(() => { document.getElementById('arr-bar').style.width = '0%'; }, 100);
+</script>
+</body>
+</html>
